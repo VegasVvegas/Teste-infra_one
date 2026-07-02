@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Teste-infra_one</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">Laboratório prático de infraestrutura</p>
+        <h1>Teste-infra_one</h1>
+      </div>
+      <div class="top-actions">
+        <a class="ghost-btn button-link" href="documentacao-estudo.html" target="_blank" rel="noopener">Guia de estudo</a>
+        <button id="docsBtn" class="ghost-btn">Documentação rápida</button>
+        <button id="resetBtn" class="danger-btn">Resetar progresso</button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <aside class="sidebar">
+        <h2>Missões</h2>
+        <p class="muted">Todas as missões ficam liberadas. Recomendo fazer em ordem, mas você pode revisar qualquer uma quando quiser.</p>
+        <div id="missionList" class="mission-list"></div>
+      </aside>
+
+      <section class="workbench">
+        <article class="mission-card">
+          <div class="mission-header">
+            <div>
+              <p id="missionDifficulty" class="pill">Médio</p>
+              <h2 id="missionTitle">Missão</h2>
+            </div>
+            <div id="progressBadge" class="progress-badge">Disponível</div>
+          </div>
+          <p id="missionStory" class="story"></p>
+        </article>
+
+        <section class="terminal-wrap" aria-label="Terminal simulado">
+          <div class="terminal-titlebar">
+            <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+            <span class="terminal-name">mesterdainfra00@teste-infra-one</span>
+          </div>
+          <div id="terminal" class="terminal" tabindex="0"></div>
+          <form id="commandForm" class="command-form" autocomplete="off">
+            <span id="prompt" class="prompt">mesterdainfra00@teste-infra-one:~$</span>
+            <input id="commandInput" class="command-input" spellcheck="false" autocomplete="off" autofocus />
+          </form>
+        </section>
+
+        <section class="diagnosis-panel">
+          <div class="validation-head">
+            <div>
+              <p class="eyebrow mini-eyebrow">Validação por evidência</p>
+              <h2>Marque V ou F</h2>
+            </div>
+            <p class="muted validation-note">Responda somente depois de investigar no terminal. A tabela valida se você entendeu as evidências principais, sem depender de texto exato.</p>
+          </div>
+          <div id="validationTable" class="vf-table-wrap"></div>
+          <div class="diagnosis-actions">
+            <button id="validateBtn" class="primary-btn">Validar respostas</button>
+            <button id="nextBtn" class="ghost-btn hidden">Próxima missão</button>
+          </div>
+          <div id="feedback" class="feedback hidden"></div>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="docsDialog" class="docs-dialog">
+    <div class="docs-head">
+      <h2>Documentação local</h2>
+      <button id="closeDocs" class="ghost-btn">Fechar</button>
+    </div>
+    <p>Essa documentação explica comandos e conceitos para revisão. Ela não entrega a solução das missões.</p>
+    <div id="docsContent" class="docs-content"></div>
+  </dialog>
+
+  <script src="data.enc.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

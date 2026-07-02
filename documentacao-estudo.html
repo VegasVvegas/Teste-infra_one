@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Guia de estudo — Teste-infra_one</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="study-page">
+    <section class="study-hero">
+      <p class="eyebrow">Revisão sem spoiler</p>
+      <h1>Guia de estudo — Teste-infra_one</h1>
+      <p class="muted">Use este material para revisar comandos, método de investigação e raciocínio de logs. Ele não entrega a resposta de nenhuma missão.</p>
+      <p><a class="ghost-btn button-link" href="index.html">Voltar ao simulador</a></p>
+    </section>
+
+    <section class="study-section">
+      <h2>1. Como estudar sem se dar spoiler</h2>
+      <p>Leia primeiro o contexto do incidente. Depois investigue no terminal antes de abrir qualquer documentação. Use este guia apenas quando travar em um comando ou precisar revisar conceito.</p>
+      <div class="warning-note">
+        <strong>Regra de ouro:</strong> não tente adivinhar a causa só pelo texto do problema. Em infra, diagnóstico bom precisa de evidência: log, status, configuração, caminho, permissão ou recurso do sistema.
+      </div>
+    </section>
+
+    <section class="study-section">
+      <h2>2. Roteiro mental de investigação</h2>
+      <div class="study-grid">
+        <article class="study-card">
+          <h3>1. Localização</h3>
+          <p>Descubra onde você está e quais arquivos existem.</p>
+          <pre>pwd
+ls
+ls -la
+cd caminho</pre>
+        </article>
+        <article class="study-card">
+          <h3>2. Evidência inicial</h3>
+          <p>Abra logs e configurações sem assumir a causa.</p>
+          <pre>cat arquivo.log
+head -n 20 arquivo.log
+tail -n 30 arquivo.log</pre>
+        </article>
+        <article class="study-card">
+          <h3>3. Filtro</h3>
+          <p>Procure linhas relevantes, mas não ignore o contexto.</p>
+          <pre>grep -n ERROR arquivo.log
+grep -n WARNING arquivo.log
+grep -n -C 2 ERROR arquivo.log</pre>
+        </article>
+        <article class="study-card">
+          <h3>4. Confirmação</h3>
+          <p>Compare log com configuração, serviço, container ou disco.</p>
+          <pre>docker ps
+docker logs nome
+systemctl status servico
+journalctl -u servico -n 50</pre>
+        </article>
+      </div>
+    </section>
+
+    <section class="study-section">
+      <h2>3. INFO, WARNING e ERROR</h2>
+      <p><strong>INFO</strong> geralmente indica fluxo normal: serviço iniciou, configuração carregou, tarefa começou.</p>
+      <p><strong>WARNING</strong> indica risco ou comportamento estranho. Pode ser pista importante, mas nem sempre é a causa principal.</p>
+      <p><strong>ERROR</strong> indica falha. Ainda assim, um erro pode ser consequência de outro problema anterior, como configuração errada, disco cheio, permissão negada ou serviço dependente indisponível.</p>
+      <pre>grep -n -C 3 ERROR app.log</pre>
+      <p>O comando acima é útil porque mostra o erro com algumas linhas antes e depois.</p>
+    </section>
+
+    <section class="study-section">
+      <h2>4. Comandos essenciais</h2>
+      <div class="study-grid">
+        <article class="study-card">
+          <h3>pwd</h3>
+          <p>Mostra o diretório atual. Use quando não souber onde está.</p>
+          <pre>pwd</pre>
+        </article>
+        <article class="study-card">
+          <h3>ls / ls -la</h3>
+          <p>Lista arquivos. O <code>-la</code> mostra ocultos, permissões, donos e detalhes.</p>
+          <pre>ls
+ls -la</pre>
+        </article>
+        <article class="study-card">
+          <h3>cat</h3>
+          <p>Mostra arquivo inteiro. Bom para arquivos pequenos.</p>
+          <pre>cat .env
+cat config.yml</pre>
+        </article>
+        <article class="study-card">
+          <h3>head / tail</h3>
+          <p>Mostram começo ou final do arquivo. Logs recentes costumam ficar no final.</p>
+          <pre>head -n 10 app.log
+tail -n 50 app.log</pre>
+        </article>
+        <article class="study-card">
+          <h3>grep</h3>
+          <p>Filtra linhas por texto ou padrão. Use <code>-n</code> para mostrar número da linha.</p>
+          <pre>grep -n ERROR app.log
+grep -i timeout app.log</pre>
+        </article>
+        <article class="study-card">
+          <h3>wc -l</h3>
+          <p>Conta linhas de um arquivo. Ajuda a entender tamanho de log ou saída.</p>
+          <pre>wc -l app.log</pre>
+        </article>
+      </div>
+    </section>
+
+    <section class="study-section">
+      <h2>5. Docker no diagnóstico</h2>
+      <p>Em projetos com containers, a aplicação pode parecer “instalada”, mas na verdade cada serviço roda isolado. Por isso, investigue o status e os logs de cada container relevante.</p>
+      <pre>docker ps
+docker ps -a
+docker logs backend
+docker logs db
+docker compose ps
+docker compose logs backend</pre>
+      <p><strong>docker ps</strong> mostra containers em execução. <strong>docker ps -a</strong> também mostra containers parados. <strong>docker logs</strong> mostra a saída do serviço dentro do container.</p>
+    </section>
+
+    <section class="study-section">
+      <h2>6. systemd e journalctl</h2>
+      <p>Quando um serviço roda no Linux fora do Docker, é comum ele ser controlado pelo systemd.</p>
+      <pre>systemctl status nome.service
+journalctl -u nome.service -n 50</pre>
+      <p>O <code>systemctl status</code> mostra se o serviço está ativo, falhou ou foi reiniciado. O <code>journalctl</code> mostra o histórico de logs daquele serviço.</p>
+    </section>
+
+    <section class="study-section">
+      <h2>7. Configuração, ambiente e causa raiz</h2>
+      <p>Muitos incidentes de infra não estão no código em si, mas em configuração: variável ausente, valor errado, host incorreto, porta trocada, senha divergente, caminho inválido ou permissão insuficiente.</p>
+      <pre>cat .env
+cat docker-compose.yml
+cat config.yml
+grep -n DATABASE .env
+grep -n PORT docker-compose.yml</pre>
+      <p>Compare o que o log reclama com o que a configuração declara. Diagnóstico bom nasce dessa comparação.</p>
+    </section>
+
+    <section class="study-section">
+      <h2>8. Disco e permissão</h2>
+      <p>Quando um sistema falha ao escrever arquivo, gerar cache, salvar upload ou criar log, investigue espaço e permissões.</p>
+      <pre>df -h
+du -sh caminho
+ls -la caminho</pre>
+      <p><code>df -h</code> mostra uso dos discos. <code>du -sh</code> mostra tamanho de um caminho. <code>ls -la</code> mostra permissões e donos.</p>
+    </section>
+
+    <section class="study-section">
+      <h2>9. Como escrever diagnóstico final</h2>
+      <p>Evite resposta vaga como “deu erro no sistema”. Escreva como alguém de infra em plantão.</p>
+      <pre>Componente afetado: ...
+Evidência observada: ...
+Causa provável: ...
+Impacto: ...
+Próxima ação segura: ...</pre>
+      <p>Exemplo genérico sem relação com as missões: “O serviço de aplicação falha ao iniciar porque a configuração obrigatória não foi carregada. A evidência está no log de inicialização, e o impacto é indisponibilidade da rota dependente desse serviço.”</p>
+    </section>
+
+    <section class="study-section">
+      <h2>10. Checklist antes de validar</h2>
+      <ul>
+        <li>Eu sei em qual pasta estava trabalhando?</li>
+        <li>Eu confirmei o nome correto dos arquivos?</li>
+        <li>Eu li o log principal e pelo menos um contexto ao redor do erro?</li>
+        <li>Eu diferenciei aviso de erro?</li>
+        <li>Eu comparei log com configuração quando o problema parecia ambiente?</li>
+        <li>Eu verifiquei status/log de serviço ou container quando havia processo envolvido?</li>
+        <li>Meu diagnóstico tem causa provável, evidência e impacto?</li>
+      </ul>
+    </section>
+  
+    <section class="study-section">
+      <h2>Como validar sem chute</h2>
+      <p>As missões usam uma tabela de Verdadeiro/Falso. Antes de marcar uma resposta, gere evidência no terminal: confira status dos serviços, leia logs, compare arquivos de configuração e observe nomes de containers, portas e caminhos.</p>
+      <p>Uma boa validação responde: o que está rodando, o que falhou, onde aparece a falha e qual hipótese foi descartada.</p>
+    </section>
+</main>
+</body>
+</html>
